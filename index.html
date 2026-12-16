@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>الشيخ الدكتور أحمد نعينع | المصحف المرتل والمجود</title>
-<meta name="description" content="تلاوات الشيخ الدكتور أحمد نعينع، المصحف المرتل والمجود كاملاً، ١١٤ سورة برواية حفص عن عاصم.">
-<meta property="og:title" content="الشيخ الدكتور أحمد نعينع | المصحف المرتل والمجود">
-<meta property="og:description" content="المصحف المرتل والمجود كاملاً بصوت الشيخ الدكتور أحمد نعينع.">
+<title>الشيخ الدكتور أحمد نعينع | التسجيلات الخارجية</title>
+<meta name="description" content="تسجيلات خارجية للشيخ الدكتور أحمد نعينع، تُشغَّل من مصدرها الأصلي.">
+<meta property="og:title" content="الشيخ الدكتور أحمد نعينع | التسجيلات الخارجية">
+<meta property="og:description" content="تسجيلات خارجية للشيخ الدكتور أحمد نعينع، تُشغَّل من مصدرها الأصلي.">
 <meta property="og:type" content="website">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="amiri-ar-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -25,8 +25,9 @@
       </span>
     </a>
     <nav class="site-nav">
-      <a href="#library" data-i18n="navRecitations">التلاوات</a>
-      <a href="#about" data-i18n="navAbout">عن الموقع</a>
+      <a href="#library" data-i18n="navRecitations">التسجيلات</a>
+      <a href="#bio" data-i18n="navBio">السيرة</a>
+      <a href="#sources" data-i18n="navSources">المصادر</a>
     </nav>
     <div class="header-tools">
       <button id="langToggle" class="icon-btn lang-btn" type="button" aria-label="تغيير اللغة">EN</button>
@@ -48,16 +49,22 @@
           <span class="name-en">Sheikh Dr. Ahmed Naeinaa</span>
         </h1>
         <p class="verse">﴿وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا﴾<span class="verse-ref" data-i18n="verseRef">المزمل ٤</span></p>
+        <p class="hero-lede" data-i18n="lede">تسجيلات خارجية بصوته، من المساجد والمجالس، تُشغَّل من مصدرها كما هي.</p>
         <div class="hero-actions">
-          <a class="btn btn-solid" href="#library" data-i18n="ctaListen">استمع إلى المصحف</a>
-          <button class="btn btn-ghost" type="button" data-jump-type="mujawwad" data-i18n="ctaMujawwad">المصحف المجود</button>
+          <a class="btn btn-solid" href="#library" data-i18n="ctaListen">استمع إلى التسجيلات</a>
+          <a class="btn btn-ghost" href="#bio" data-i18n="ctaBio">السيرة</a>
         </div>
       </div>
       <figure class="hero-photo">
         <div class="frame">
-          <img src="sheikh.jpg" alt="الشيخ الدكتور أحمد نعينع" width="234" height="233">
+          <img src="sheikh.jpg" alt="الشيخ الدكتور أحمد نعينع" width="680" height="680">
         </div>
-        <figcaption data-i18n="photoCaption">الشيخ الدكتور أحمد نعينع</figcaption>
+        <figcaption>
+          <span data-i18n="photoCaption">الشيخ الدكتور أحمد نعينع</span>
+          <a class="credit" href="https://commons.wikimedia.org/wiki/File:DrAhmedNeinaa.jpg" target="_blank" rel="noopener">
+            <span data-i18n="photoCredit">صورة: NeinaaQari، رخصة CC BY-SA 4.0</span>
+          </a>
+        </figcaption>
       </figure>
     </div>
   </section>
@@ -66,62 +73,58 @@
     <div class="wrap">
       <header class="section-head">
         <span class="section-num" aria-hidden="true">١</span>
-        <h2 data-i18n="libTitle">المصحف الشريف</h2>
-        <p class="section-sub" data-i18n="libSub">التلاوات · ١١٤ سورة برواية حفص عن عاصم</p>
+        <h2 data-i18n="libTitle">التسجيلات الخارجية</h2>
+        <p class="section-sub" id="libSub"></p>
       </header>
-
-      <div class="lib-tools">
-        <div class="segmented" role="tablist" aria-label="نوع التلاوة">
-          <button type="button" role="tab" data-type="murattal" class="seg active" aria-selected="true" data-i18n="segMurattal">المرتل</button>
-          <button type="button" role="tab" data-type="mujawwad" class="seg" aria-selected="false" data-i18n="segMujawwad">المجود</button>
-        </div>
-        <div class="search">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="search" type="search" autocomplete="off" placeholder="ابحث عن سورة..." aria-label="ابحث عن سورة">
-        </div>
-        <p class="lib-count" id="libCount">يُعرض ١١٤ من ١١٤ سورة</p>
-      </div>
-
-      <div class="grid" id="grid" role="list"></div>
-      <p class="empty" id="empty" hidden data-i18n="noResults">لا توجد سورة بهذا الاسم.</p>
-
+      <div class="rec-list" id="grid" role="list"></div>
       <p class="quality-note" id="qualityNote"></p>
     </div>
   </section>
 
-  <section id="about" class="about">
-    <div class="wrap about-inner">
-      <h2 data-i18n="aboutTitle">عن الموقع</h2>
-      <p data-i18n="aboutP1">هذا الموقع يجمع تلاوات الشيخ الدكتور أحمد نعينع المتاحة: المصحف المرتل كاملاً، والمصحف المجود كاملاً، برواية حفص عن عاصم.</p>
-      <p data-i18n="aboutP2">ملفات الصوت ليست محفوظة على هذا الموقع. كل تلاوة تُشغَّل من المصدر الذي يستضيفها، حتى يبقى الموقع خفيفاً وسريعاً.</p>
-      <p class="about-meta" id="aboutMeta"></p>
+  <section id="bio" class="bio">
+    <div class="wrap bio-inner">
+      <header class="section-head">
+        <span class="section-num" aria-hidden="true">٢</span>
+        <h2 data-i18n="bioTitle">السيرة</h2>
+      </header>
+      <div class="bio-body" id="bioBody"></div>
+      <ol class="timeline" id="timeline"></ol>
+      <p class="bio-cite" id="bioCite"></p>
+    </div>
+  </section>
+
+  <section id="sources" class="sources">
+    <div class="wrap sources-inner">
+      <h2 data-i18n="sourcesTitle">المصادر</h2>
+      <ul id="sourceList"></ul>
+      <p class="sources-note" data-i18n="sourcesNote">كل تسجيل هنا يُشغَّل من خادم مكتبة هدى القرآن الصوتية، ولا يُحفظ على هذا الموقع. الصوت ملك أصحابه.</p>
     </div>
   </section>
 
 </main>
 
-<section id="surahPage" class="surah-page" hidden>
+<section id="recPage" class="rec-page" hidden>
   <div class="wrap">
     <a class="back" href="#library" id="backLink">
-      <span aria-hidden="true">→</span> <span data-i18n="backAll">كل التلاوات</span>
+      <span aria-hidden="true">→</span> <span data-i18n="backAll">كل التسجيلات</span>
     </a>
-    <div class="surah-head">
-      <div class="surah-tile"><span id="spNum">١</span></div>
-      <div class="surah-titles">
-        <h1 id="spName">الفاتحة</h1>
-        <p class="surah-en" id="spNameEn">Al-Fatihah</p>
+    <div class="rec-head">
+      <div class="rec-tile"><span id="rpNum">١٢</span></div>
+      <div class="rec-titles">
+        <h1 id="rpName">يوسف</h1>
+        <p class="rec-en" id="rpNameEn">Yusuf</p>
       </div>
     </div>
-    <ul class="surah-meta" id="spMeta"></ul>
-    <div class="surah-actions">
-      <button class="btn btn-solid" type="button" id="spPlay"><span data-i18n="play">تشغيل</span></button>
-      <a class="btn btn-ghost" id="spDownload" download data-i18n="download">تحميل</a>
-      <button class="btn btn-ghost" type="button" id="spShare" data-i18n="share">نسخ الرابط</button>
+    <ul class="rec-meta" id="rpMeta"></ul>
+    <div class="rec-actions">
+      <button class="btn btn-solid" type="button" id="rpPlay"><span data-i18n="play">تشغيل</span></button>
+      <a class="btn btn-ghost" id="rpDownload" download data-i18n="download">تحميل</a>
+      <button class="btn btn-ghost" type="button" id="rpShare" data-i18n="share">نسخ الرابط</button>
     </div>
-    <p class="surah-source" id="spSource"></p>
-    <nav class="surah-nav">
-      <a id="spPrev" href="#"></a>
-      <a id="spNext" href="#"></a>
+    <p class="rec-source" id="rpSource"></p>
+    <nav class="rec-nav">
+      <a id="rpPrev" href="#"></a>
+      <a id="rpNext" href="#"></a>
     </nav>
   </div>
 </section>
@@ -129,19 +132,19 @@
 <footer class="site-footer">
   <div class="wrap">
     <p class="footer-verse">﴿وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا﴾</p>
-    <p class="footer-meta"><span id="year"></span> · <span data-i18n="footerNote">تلاوات الشيخ الدكتور أحمد نعينع</span></p>
+    <p class="footer-meta">© <span id="year"></span> · <span data-i18n="footerNote">تسجيلات خارجية للشيخ الدكتور أحمد نعينع</span></p>
   </div>
 </footer>
 
 <div class="player" id="player" aria-label="المشغل">
   <div class="player-inner">
     <div class="player-start">
-      <div class="player-tile" aria-hidden="true"><span id="pTileNum">١</span></div>
+      <div class="player-tile" aria-hidden="true"><span id="pTileNum">١٢</span></div>
     </div>
 
     <div class="player-meta">
-      <span class="player-title" id="pTitle">الفاتحة</span>
-      <span class="player-sub" id="pSub">مرتل · الشيخ الدكتور أحمد نعينع · ١ / ١١٤</span>
+      <span class="player-title" id="pTitle">يوسف</span>
+      <span class="player-sub" id="pSub"></span>
     </div>
 
     <div class="player-progress">
@@ -162,7 +165,7 @@
       </button>
       <button class="p-play" id="playBtn" type="button" aria-label="تشغيل">
         <svg id="playIcon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-        <svg id="pauseIcon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" hidden><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+        <svg id="pauseIcon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
       </button>
       <button class="p-btn" id="fwdBtn" type="button" aria-label="تقديم ١٠ ثوان">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m13 5 7 7-7 7"/><path d="M4 5l7 7-7 7"/></svg>
