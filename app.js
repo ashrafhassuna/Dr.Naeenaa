@@ -3,6 +3,7 @@
 (function () {
   "use strict";
   var A = window.AUDIO, REC = window.RECITATIONS;
+  var ARC = window.ARCHIVE_RECITATIONS || [], ALL = REC.concat(ARC);
   var AR_D = "٠١٢٣٤٥٦٧٨٩";
 
   var T = {
@@ -14,8 +15,12 @@
       photoCaption: "الشيخ الدكتور أحمد نعينع",
       photoCredit: "صورة: NeinaaQari، رخصة CC BY-SA 4.0",
       libTitle: "التسجيلات الخارجية",
-      libSub: function (n) { return num(n) + " تسجيلات · مسجّلة خارج الاستوديو"; },
-      quality: "التسجيلات من مكتبة هدى القرآن الصوتية وتُشغَّل من خادمها مباشرة. جودتها ٣٢ كيلوبت تقريباً، وهي أفضل نسخة متاحة من هذه التلاوات.",
+      libSub: function (n) { return num(n) + " تسجيلاً · مسجّلة خارج الاستوديو"; },
+      group1: "من مكتبة هدى القرآن الصوتية",
+      group2: "تسجيلات الفجر والمناسبات",
+      libSub2: function (n) { return num(n) + " تسجيلاً · من أرشيف الإنترنت، تُشغَّل من مصدرها"; },
+      itemPage: "صفحة التسجيل على أرشيف الإنترنت",
+      quality: "كل تسجيل هنا يُشغَّل من مصدره مباشرة: الثمانية الأولى من مكتبة هدى القرآن الصوتية بجودة ٣٢ كيلوبت تقريباً، وتلاوات الفجر من أرشيف الإنترنت بجودة ١٢٨ كيلوبت. لا يُحفظ أي ملف على هذا الموقع.",
       bioTitle: "السيرة",
       sourcesTitle: "المصادر",
       sourcesNote: "كل تسجيل هنا يُشغَّل من خادم مكتبة هدى القرآن الصوتية، ولا يُحفظ على هذا الموقع. الصوت ملك أصحابه.",
@@ -35,7 +40,11 @@
       photoCredit: "Photo: NeinaaQari, CC BY-SA 4.0",
       libTitle: "External recitations",
       libSub: function (n) { return n + " recordings · recorded outside the studio"; },
-      quality: "These come from the Hoda Al-Quran audio library and play from its server. They are around 32 kbps, the best copy of these recordings available.",
+      group1: "From the Hoda Al-Quran library",
+      group2: "Fajr and occasion recordings",
+      libSub2: function (n) { return n + " recordings · from the Internet Archive, played from the source"; },
+      itemPage: "the item page on the Internet Archive",
+      quality: "Every recording here plays from its own source: the first eight from the Hoda Al-Quran library at about 32 kbps, and the fajr recordings from the Internet Archive at 128 kbps. No file is stored on this site.",
       bioTitle: "Biography",
       sourcesTitle: "Sources",
       sourcesNote: "Every recording here plays from the Hoda Al-Quran server and is not stored on this site. The audio belongs to its owners.",
@@ -106,15 +115,16 @@
     return out;
   }
   function dur(sec) { return state.lang === "ar" ? num(fmt(sec)) : fmt(sec); }
-  function byId(id) { for (var i = 0; i < REC.length; i++) if (REC[i].id === id) return REC[i]; return null; }
-  function idx(id) { for (var i = 0; i < REC.length; i++) if (REC[i].id === id) return i; return -1; }
-  function url(r) { return A.base + r.file; }
+  function byId(id) { for (var i = 0; i < ALL.length; i++) if (ALL[i].id === id) return ALL[i]; return null; }
+  function idx(id) { for (var i = 0; i < ALL.length; i++) if (ALL[i].id === id) return i; return -1; }
+  function url(r) { return r.url || (A.base + r.file); }
+  function srcName(r) { return state.lang === "ar" ? (r.srcAr || A.hostAr) : (r.srcEn || A.hostEn); }
   function title(r) { return state.lang === "ar" ? r.ar : r.en; }
   function range(r) { return state.lang === "ar" ? r.rangeAr : r.rangeEn; }
-  function nums(r) { return r.surahs.map(num).join(" · "); }
+  function nums(r) { return r.nums || r.surahs.map(num).join(" · "); }
 
   var el = {};
-  ["grid", "libSub", "qualityNote", "bioBody", "timeline", "bioCite", "sourceList", "audio", "playBtn", "playIcon", "pauseIcon",
+  ["grid", "grid2", "libSub", "libSub2", "qualityNote", "bioBody", "timeline", "bioCite", "sourceList", "audio", "playBtn", "playIcon", "pauseIcon",
    "pTitle", "pSub", "pTileNum", "pElapsed", "pTotal", "seek", "volume", "speedBtn", "sleepBtn", "favBtn", "repeatBtn",
    "shuffleBtn", "pDownload", "home", "page", "rpNum", "rpName", "rpNameEn", "rpMeta", "rpPlay", "rpDownload", "rpShare",
    "rpSource", "rpPrev", "rpNext"].forEach(function (id) {
@@ -152,25 +162,34 @@
     }).join("");
   }
 
-  function render() {
-    el.libSub.textContent = T[state.lang].libSub(REC.length);
-    el.qualityNote.textContent = t("quality");
-    el.grid.innerHTML = REC.map(function (r) {
-      var playing = state.current && state.current.id === r.id && !el.audio.paused;
-      return "<a class='rec" + (playing ? " playing" : "") + "' href='#/recitation/" + r.id + "' role='listitem' data-id='" + r.id + "'>" +
-        "<span class='rec-play' aria-hidden='true'><svg viewBox='0 0 24 24' width='12' height='12' fill='currentColor'><path d='M8 5v14l11-7z'/></svg></span>" +
-        "<span class='rec-num'>" + nums(r) + "</span>" +
-        "<span class='rec-names'><span class='rec-ar'>" + title(r) + "</span><span class='rec-en'>" + (state.lang === "ar" ? r.en : r.ar) + "</span></span>" +
-        "<span class='rec-range'>" + range(r) + "</span>" +
-        "<span class='rec-dur'>" + dur(r.dur) + "</span>" +
-        "</a>";
-    }).join("");
-    el.grid.querySelectorAll(".rec").forEach(function (a) {
+  function rowHTML(r) {
+    var playing = state.current && state.current.id === r.id && !el.audio.paused;
+    return "<a class='rec" + (playing ? " playing" : "") + "' href='#/recitation/" + r.id + "' role='listitem' data-id='" + r.id + "'>" +
+      "<span class='rec-play' aria-hidden='true'><svg viewBox='0 0 24 24' width='12' height='12' fill='currentColor'><path d='M8 5v14l11-7z'/></svg></span>" +
+      "<span class='rec-num'>" + nums(r) + "</span>" +
+      "<span class='rec-names'><span class='rec-ar'>" + title(r) + "</span><span class='rec-en'>" + (state.lang === "ar" ? r.en : r.ar) + "</span>" +
+      (r.srcAr ? "<span class='rec-src'>" + (state.lang === "ar" ? r.srcAr : r.srcEn) + "</span>" : "") + "</span>" +
+      "<span class='rec-range'>" + range(r) + "</span>" +
+      "<span class='rec-dur'>" + dur(r.dur) + "</span>" +
+      "</a>";
+  }
+
+  function mount(list, items) {
+    list.innerHTML = items.map(rowHTML).join("");
+    list.querySelectorAll(".rec").forEach(function (a) {
       a.addEventListener("click", function (ev) {
         ev.preventDefault();
         play(a.getAttribute("data-id"));
       });
     });
+  }
+
+  function render() {
+    el.libSub.textContent = T[state.lang].libSub(ALL.length);
+    el.libSub2.textContent = T[state.lang].libSub2(ARC.length);
+    el.qualityNote.textContent = t("quality");
+    mount(el.grid, REC);
+    mount(el.grid2, ARC);
   }
 
   function play(id, autoplay) {
@@ -198,14 +217,14 @@
   }
 
   function toggle() {
-    if (!state.current) { play(REC[0].id); return; }
+    if (!state.current) { play(ALL[0].id); return; }
     if (el.audio.paused) el.audio.play().catch(function () {}); else el.audio.pause();
   }
   function step(dir) {
-    if (!state.current) { play(REC[0].id); return; }
+    if (!state.current) { play(ALL[0].id); return; }
     var i = idx(state.current.id);
-    i = state.shuffle ? Math.floor(Math.random() * REC.length) : (i + dir + REC.length) % REC.length;
-    play(REC[i].id);
+    i = state.shuffle ? Math.floor(Math.random() * ALL.length) : (i + dir + ALL.length) % ALL.length;
+    play(ALL[i].id);
   }
 
   el.playBtn.addEventListener("click", toggle);
@@ -267,12 +286,13 @@
       "<li><b>" + t("metaSurah") + ":</b> " + nums(r) + "</li>" +
       "<li><b>" + t("metaRange") + ":</b> " + range(r) + "</li>" +
       "<li><b>" + t("metaDuration") + ":</b> " + dur(r.dur) + "</li>" +
-      "<li><b>" + t("metaSource") + ":</b> " + (state.lang === "ar" ? A.hostAr : A.hostEn) + "</li>";
+      "<li><b>" + t("metaSource") + ":</b> " + srcName(r) + "</li>";
     el.rpDownload.href = url(r);
     el.rpDownload.setAttribute("download", "");
-    el.rpSource.textContent = t("sourceLine")(state.lang === "ar" ? A.hostAr : A.hostEn);
+    el.rpSource.innerHTML = t("sourceLine")(srcName(r)) +
+      (r.item ? " <a href='" + r.item + "' target='_blank' rel='noopener'>" + t("itemPage") + "</a>" : "");
     el.rpPlay.querySelector("span").textContent = (state.current && state.current.id === id && !el.audio.paused) ? t("pause") : t("play");
-    var i = idx(id), p = REC[(i - 1 + REC.length) % REC.length], n = REC[(i + 1) % REC.length];
+    var i = idx(id), p = ALL[(i - 1 + ALL.length) % ALL.length], n = ALL[(i + 1) % ALL.length];
     el.rpPrev.textContent = t("prev") + " · " + title(p);
     el.rpNext.textContent = t("next") + " · " + title(n);
     el.rpPrev.href = "#/recitation/" + p.id;
@@ -292,7 +312,7 @@
   });
 
   function route() {
-    var m = /^#\/recitation\/([a-z-]+)$/.exec(location.hash);
+    var m = /^#\/recitation\/([a-z0-9-]+)$/.exec(location.hash);
     if (m && byId(m[1])) {
       var r = byId(m[1]);
       el.home.hidden = true; el.page.hidden = false;
@@ -325,8 +345,8 @@
   document.getElementById("year").textContent = num(new Date().getFullYear());
 
   document.documentElement.setAttribute("data-theme", state.theme);
-  state.current = REC[0];
-  el.audio.src = url(REC[0]);
+  state.current = ALL[0];
+  el.audio.src = url(ALL[0]);
   updatePlayerUI();
   applyLang();
   route();
