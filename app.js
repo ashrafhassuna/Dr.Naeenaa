@@ -20,6 +20,9 @@
       group2: "تسجيلات الفجر والمناسبات",
       libSub2: function (n) { return num(n) + " تسجيلاً · من أرشيف الإنترنت، تُشغَّل من مصدرها"; },
       itemPage: "صفحة التسجيل على أرشيف الإنترنت",
+      venueNote: "بعض التسجيلات لا يذكر مصدرها مكاناً ولا تاريخاً، فجاءت بالسورة والمقطع فقط، بلا سطر مكان.",
+      searchPlaceholder: "ابحث بسورة أو مسجد أو تاريخ",
+      noResults: "لا يوجد تسجيل بهذا البحث.",
       quality: "كل تسجيل هنا يُشغَّل من مصدره مباشرة: الثمانية الأولى من مكتبة هدى القرآن الصوتية بجودة ٣٢ كيلوبت تقريباً، وتلاوات الفجر من أرشيف الإنترنت بجودة ١٢٨ كيلوبت. لا يُحفظ أي ملف على هذا الموقع.",
       bioTitle: "السيرة",
       sourcesTitle: "المصادر",
@@ -44,6 +47,9 @@
       group2: "Fajr and occasion recordings",
       libSub2: function (n) { return n + " recordings · from the Internet Archive, played from the source"; },
       itemPage: "the item page on the Internet Archive",
+      venueNote: "Some recordings name no venue or date in the source, so they carry the surah and the passage only.",
+      searchPlaceholder: "Search by surah, mosque or date",
+      noResults: "No recording matches that search.",
       quality: "Every recording here plays from its own source: the first eight from the Hoda Al-Quran library at about 32 kbps, and the fajr recordings from the Internet Archive at 128 kbps. No file is stored on this site.",
       bioTitle: "Biography",
       sourcesTitle: "Sources",
@@ -124,7 +130,7 @@
   function nums(r) { return r.nums || r.surahs.map(num).join(" · "); }
 
   var el = {};
-  ["grid", "grid2", "libSub", "libSub2", "qualityNote", "bioBody", "timeline", "bioCite", "sourceList", "audio", "playBtn", "playIcon", "pauseIcon",
+  ["grid", "grid2", "libSub", "libSub2", "qualityNote", "search", "searchCount", "bioBody", "timeline", "bioCite", "sourceList", "audio", "playBtn", "playIcon", "pauseIcon",
    "pTitle", "pSub", "pTileNum", "pElapsed", "pTotal", "seek", "volume", "speedBtn", "sleepBtn", "favBtn", "repeatBtn",
    "shuffleBtn", "pDownload", "home", "page", "rpNum", "rpName", "rpNameEn", "rpMeta", "rpPlay", "rpDownload", "rpShare",
    "rpSource", "rpPrev", "rpNext"].forEach(function (id) {
@@ -184,12 +190,28 @@
     });
   }
 
+  function applyFilter() {
+    var q = (el.search.value || "").trim().toLowerCase();
+    var shown = 0, total = 0;
+    [el.grid, el.grid2].forEach(function (list) {
+      list.querySelectorAll(".rec").forEach(function (a) {
+        total++;
+        var hit = !q || (a.textContent || "").toLowerCase().indexOf(q) > -1;
+        a.hidden = !hit;
+        if (hit) shown++;
+      });
+    });
+    el.searchCount.textContent = q ? (state.lang === "ar" ? num(shown) + " من " + num(total) : shown + " of " + total) : "";
+  }
+
   function render() {
     el.libSub.textContent = T[state.lang].libSub(ALL.length);
     el.libSub2.textContent = T[state.lang].libSub2(ARC.length);
     el.qualityNote.textContent = t("quality");
     mount(el.grid, REC);
     mount(el.grid2, ARC);
+    el.search.placeholder = t("searchPlaceholder");
+    applyFilter();
   }
 
   function play(id, autoplay) {
@@ -332,6 +354,8 @@
 
   window.addEventListener("hashchange", route);
   window.addEventListener("popstate", route);
+  el.search.addEventListener("input", applyFilter);
+
   document.getElementById("langToggle").addEventListener("click", function () {
     state.lang = state.lang === "ar" ? "en" : "ar";
     localStorage.setItem("naeenaa:lang", state.lang);
