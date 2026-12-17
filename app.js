@@ -32,7 +32,11 @@
       metaSurah: "السورة", metaRange: "المقطع", metaDuration: "المدة", metaSource: "المصدر",
       sourceLine: function (h) { return "المصدر: " + h + "."; },
       prev: "السابق", next: "التالي", recitation: "تسجيل",
-      surahWord: "سورة"
+      surahWord: "سورة",
+      sameTitle: "تسجيلات أخرى فيها هذه السورة",
+      allLibTitle: "كل التسجيلات",
+      allLibCount: function (n) { return num(n) + " تسجيلاً"; },
+      sameCount: function (a, b) { return num(a) + " من " + num(b); }
     },
     en: {
       navRecitations: "Recitations", navBio: "Biography", navSources: "Sources",
@@ -59,7 +63,11 @@
       metaSurah: "Surah", metaRange: "Passage", metaDuration: "Duration", metaSource: "Source",
       sourceLine: function (h) { return "Source: " + h + "."; },
       prev: "Previous", next: "Next", recitation: "Recitation",
-      surahWord: "Surah"
+      surahWord: "Surah",
+      sameTitle: "Other recordings that include this surah",
+      allLibTitle: "The whole library",
+      allLibCount: function (n) { return n + " recordings"; },
+      sameCount: function (a, b) { return a + " of " + b; }
     }
   };
 
@@ -133,7 +141,8 @@
   ["grid", "grid2", "libSub", "libSub2", "qualityNote", "search", "searchCount", "bioBody", "timeline", "bioCite", "sourceList", "audio", "playBtn", "playIcon", "pauseIcon",
    "pTitle", "pSub", "pTileNum", "pElapsed", "pTotal", "seek", "volume", "speedBtn", "sleepBtn", "favBtn", "repeatBtn",
    "shuffleBtn", "pDownload", "home", "page", "rpNum", "rpName", "rpNameEn", "rpMeta", "rpPlay", "rpDownload", "rpShare",
-   "rpSource", "rpPrev", "rpNext"].forEach(function (id) {
+   "rpSource", "rpPrev", "rpNext", "rpSameBlock", "rpSameList", "rpLibGrid", "rpLibCount",
+   "rpLibSearch", "rpLibSearchCount"].forEach(function (id) {
     el[id === "grid" ? "grid" : id] = document.getElementById(id === "page" ? "recPage" : id);
   });
 
@@ -202,6 +211,88 @@
       });
     });
     el.searchCount.textContent = q ? (state.lang === "ar" ? num(shown) + " من " + num(total) : shown + " of " + total) : "";
+  }
+
+  /* Which surahs a recording carries. The first eight state them as numbers;
+     the archive rows carry them as the Arabic numerals the source's own title
+     gives, so both are read back into plain numbers here. */
+  var surahCache = {};
+  function toLatin(s) { return String(s).replace(/[\u0660-\u0669]/g, function (d) { return AR_D.indexOf(d); }); }
+  function surahSet(r) {
+    if (surahCache[r.id]) return surahCache[r.id];
+    var set = {};
+    if (r.surahs) r.surahs.forEach(function (n) { set[n] = true; });
+    if (r.nums) toLatin(r.nums).split(/[^0-9]+/).forEach(function (s) { if (s) set[+s] = true; });
+    surahCache[r.id] = set;
+    return set;
+  }
+  function firstSurah(r) {
+    if (r.surahs && r.surahs.length) return r.surahs[0];
+    var m = r.nums ? /[\u0660-\u0669]+/.exec(String(r.nums)) : null;
+    return m ? +toLatin(m[0]) : 0;
+  }
+
+  /* The other recordings that share a surah with this one, the closest first:
+     the same opening surah, then the most surahs in common, then library order. */
+  function relatedTo(r) {
+    var mine = surahSet(r), myFirst = firstSurah(r), out = [];
+    ALL.forEach(function (x, i) {
+      if (x.id === r.id) return;
+      var theirs = surahSet(x), shared = 0;
+      for (var k in mine) if (theirs[k]) shared++;
+      if (!shared) return;
+      out.push({ r: x, i: i, shared: shared, primary: firstSurah(x) === myFirst && myFirst ? 1 : 0 });
+    });
+    out.sort(function (a, b) { return (b.primary - a.primary) || (b.shared - a.shared) || (a.i - b.i); });
+    return out.slice(0, 10).map(function (o) { return o.r; });
+  }
+
+  function renderRelated(r) {
+    var rel = relatedTo(r);
+    el.rpSameBlock.hidden = !rel.length;
+    if (!rel.length) { el.rpSameList.innerHTML = ""; return; }
+    mount(el.rpSameList, rel);
+  }
+
+  function buildCompact() {
+    el.rpLibGrid.innerHTML = ALL.map(function (r) {
+      return "<a class='cl' href='#/recitation/" + r.id + "' data-id='" + r.id + "' title=" + JSON.stringify(range(r)) + ">" +
+        "<span class='cl-name'>" + title(r) + "</span>" +
+        "<span class='cl-dur'>" + dur(r.dur) + "</span></a>";
+    }).join("");
+    el.rpLibGrid.querySelectorAll(".cl").forEach(function (a) {
+      a.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        play(a.getAttribute("data-id"));
+      });
+    });
+  }
+
+  function applyLibFilter() {
+    var q = (el.rpLibSearch.value || "").trim().toLowerCase();
+    var shown = 0, total = 0;
+    el.rpLibGrid.querySelectorAll(".cl").forEach(function (a) {
+      total++;
+      var hit = !q || (a.textContent || "").toLowerCase().indexOf(q) > -1;
+      a.hidden = !hit;
+      if (hit) shown++;
+    });
+    el.rpLibSearchCount.textContent = q ? T[state.lang].sameCount(shown, total) : "";
+  }
+
+  function renderAllLib(r) {
+    if (state.libLang !== state.lang || !el.rpLibGrid.children.length) {
+      buildCompact();
+      state.libLang = state.lang;
+    }
+    el.rpLibGrid.querySelectorAll(".cl").forEach(function (a) {
+      var on = a.getAttribute("data-id") === r.id;
+      a.classList.toggle("on", on);
+      if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+    });
+    el.rpLibCount.textContent = T[state.lang].allLibCount(ALL.length);
+    el.rpLibSearch.placeholder = t("searchPlaceholder");
+    applyLibFilter();
   }
 
   function render() {
@@ -314,6 +405,8 @@
     el.rpSource.innerHTML = t("sourceLine")(srcName(r)) +
       (r.item ? " <a href='" + r.item + "' target='_blank' rel='noopener'>" + t("itemPage") + "</a>" : "");
     el.rpPlay.querySelector("span").textContent = (state.current && state.current.id === id && !el.audio.paused) ? t("pause") : t("play");
+    renderRelated(r);
+    renderAllLib(r);
     var i = idx(id), p = ALL[(i - 1 + ALL.length) % ALL.length], n = ALL[(i + 1) % ALL.length];
     el.rpPrev.textContent = t("prev") + " · " + title(p);
     el.rpNext.textContent = t("next") + " · " + title(n);
@@ -355,6 +448,7 @@
   window.addEventListener("hashchange", route);
   window.addEventListener("popstate", route);
   el.search.addEventListener("input", applyFilter);
+  el.rpLibSearch.addEventListener("input", applyLibFilter);
 
   document.getElementById("langToggle").addEventListener("click", function () {
     state.lang = state.lang === "ar" ? "en" : "ar";

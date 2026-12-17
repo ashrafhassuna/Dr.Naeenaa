@@ -134,10 +134,30 @@
       <button class="btn btn-ghost" type="button" id="rpShare" data-i18n="share">نسخ الرابط</button>
     </div>
     <p class="rec-source" id="rpSource"></p>
+
+    <section class="rec-same" id="rpSameBlock" hidden>
+      <div class="block-head">
+        <h2 class="block-title" data-i18n="sameTitle">تسجيلات أخرى فيها هذه السورة</h2>
+      </div>
+      <div class="rec-list" id="rpSameList" role="list"></div>
+    </section>
+
     <nav class="rec-nav">
       <a id="rpPrev" href="#"></a>
       <a id="rpNext" href="#"></a>
     </nav>
+
+    <section class="rec-all">
+      <div class="block-head">
+        <h2 class="block-title" data-i18n="allLibTitle">كل التسجيلات</h2>
+        <span class="block-count" id="rpLibCount"></span>
+      </div>
+      <div class="lib-tools rec-all-tools">
+        <input id="rpLibSearch" class="search-input" type="search" autocomplete="off" aria-label="بحث">
+        <span class="search-count" id="rpLibSearchCount"></span>
+      </div>
+      <div class="lib-compact" id="rpLibGrid"></div>
+    </section>
   </div>
 </section>
 
